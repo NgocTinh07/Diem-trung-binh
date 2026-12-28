@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tính Điểm Trung Bình (GPA)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       BIẾN MÀU SẮC & RESET CƠ BẢN
+       ===================================================================== */
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-dark: #15803d;
+      --success-soft: #f0fdf4;
+      --danger: #dc2626;
+      --danger-dark: #b91c1c;
+      --danger-soft: #fef2f2;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --expected: #2563eb;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Be Vietnam Pro", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .tabular-nums,
+    .stat-value,
+    .col-total-gpa,
+    .badge,
+    .year-gpa-badge {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =====================================================================
+       HEADER
+       ===================================================================== */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--primary), #1e40af);
+      color: #ffffff;
+      font-size: 21px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      display: inline-block;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =====================================================================
+       BUTTONS
+       ===================================================================== */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+      border-color: #94a3b8;
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      padding: 5px 10px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+    .btn-danger:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+    .btn-danger-solid:hover {
+      background: var(--danger-dark);
+    }
+
+    .btn-warning {
+      background: var(--warning-soft);
+      border-color: #fde68a;
+      color: var(--warning);
+    }
+    .btn-warning:hover {
+      background: #fef3c7;
+    }
+
+    .btn-icon {
+      border: none;
+      background: transparent;
+      color: var(--text-light);
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      transition: all 0.15s ease;
+    }
+    .btn-icon:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-expected-toggle {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-light);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-expected-toggle.active {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+      color: var(--primary);
+    }
+
+    /* =====================================================================
+       LAYOUT CHÍNH & THỐNG KÊ TỔNG QUAN
+       ===================================================================== */
+    .main-container {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      flex: 1;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-card.highlight-blue {
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      border: none;
+      color: #ffffff;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-light);
+    }
+    .stat-card.highlight-blue .stat-label {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .stat-value {
+      font-size: 30px;
+      font-weight: 800;
+      margin-top: 4px;
+      line-height: 1.2;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-top: 4px;
+    }
+    .stat-card.highlight-blue .stat-sub {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    /* =====================================================================
+       NĂM HỌC & 3 HỌC KỲ (KỲ I, KỲ II, KỲ HÈ)
+       ===================================================================== */
+    .year-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .year-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--border-light);
+    }
+
+    .year-title-input {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      width: 240px;
+      max-width: 100%;
+    }
+    .year-title-input:hover {
+      background: var(--surface-alt);
+      border-color: var(--border-light);
+    }
+    .year-title-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .year-footer {
+      margin-top: 14px;
+      padding: 12px 16px;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .year-gpa-badge {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .semester-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .semester-card:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .semester-header {
+      background: #eef2f6;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .semester-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .semester-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .badge-blue {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .badge-indigo {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .badge-gray {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    /* =====================================================================
+       BẢNG MÔN HỌC
+       ===================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--surface);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      border: 1px solid var(--border-light);
+      padding: 6px 8px;
+      vertical-align: middle;
+    }
+
+    table.data-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      white-space: nowrap;
+      padding: 9px 8px;
+    }
+
+    table.data-table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    table.data-table tbody tr.row-expected .score-input {
+      color: var(--expected);
+      font-weight: 600;
+    }
+
+    .cell-input {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 5px 6px;
+      font-size: 13px;
+      color: var(--text);
+      border-radius: 4px;
+      transition: all 0.12s ease;
+    }
+
+    .cell-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
+    .text-center { text-align: center; }
+    .text-left { text-align: left; }
+    .font-bold { font-weight: 700; }
+    .text-blue { color: var(--primary); }
+    .text-muted { color: var(--text-light); }
+
+    .col-total-gpa {
+      background: var(--success-soft);
+      font-weight: 700;
+      color: var(--success-dark);
+      text-align: center;
+    }
+
+    .col-total-gpa.expected {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    /* =====================================================================
+       MODAL POPUP (ẨN MẶC ĐỊNH BẰNG DISPLAY: NONE)
+       ===================================================================== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-light);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-header h3 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-light);
+      background: var(--surface-alt);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      color: var(--text);
+      background: #ffffff;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .weights-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    /* =====================================================================
+       TOAST
+       ===================================================================== */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .toast.error {
+      background: var(--danger);
+    }
+    .toast.success {
+      background: var(--success-dark);
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .header-inner { padding: 12px 14px; }
+      .main-container { padding: 14px; }
+      .weights-grid { grid-template-columns: 1fr 1fr; }
+      .stat-value { font-size: 25px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================== -->
+  <!-- HEADER                                                                -->
+  <!-- ===================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">∑</div>
+        <div>
+          <h1 class="brand-title">Tính Điểm Trung Bình (GPA)</h1>
+          <div class="brand-sub">
+            <span class="status-dot"></span>
+            Tự động lưu trên trình duyệt (localStorage)
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn" onclick="exportJSON()">Xuất JSON</button>
+        <label class="btn" style="cursor:pointer;">
+          Nhập JSON
+          <input type="file" accept=".json" class="hidden-input" onchange="importJSON(event)" />
+        </label>
+        <button type="button" class="btn" onclick="exportCSV()">Xuất CSV</button>
+        <button type="button" class="btn btn-warning" onclick="openModal('modal-reset')">Khôi phục mẫu</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- NỘI DUNG CHÍNH                                                        -->
+  <!-- ===================================================================== -->
+  <main class="main-container">
+    <!-- Thống kê tổng quan -->
+    <div class="stats-grid">
+      <div class="stat-card highlight-blue">
+        <div class="stat-label">GPA Tích Lũy Toàn Khóa (Hệ 10)</div>
+        <div id="stat-gpa-10" class="stat-value">0.0</div>
+        <div class="stat-sub">Tính theo trọng số tín chỉ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Quy Đổi Hệ 4</div>
+        <div id="stat-gpa-4" class="stat-value text-blue">0.00</div>
+        <div class="stat-sub">Thang điểm 4.0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tổng Tín Chỉ Tích Lũy</div>
+        <div id="stat-total-credits" class="stat-value">0</div>
+        <div class="stat-sub">Các môn đã có điểm</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tổng Số Môn Đã Tính</div>
+        <div id="stat-total-subjects" class="stat-value">0</div>
+        <div class="stat-sub">Trên toàn bộ năm học</div>
+      </div>
+    </div>
+
+    <!-- Thanh công cụ -->
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button type="button" class="btn btn-primary" onclick="addYear()">+ Thêm năm học</button>
+        <button type="button" class="btn" onclick="openWeightModal()">Tỷ trọng điểm % (<span id="toolbar-weights-label">10-20-20-50</span>)</button>
+      </div>
+      <div class="hint-text">
+        Hỗ trợ nhập dấu chấm (6.8) hoặc dấu phẩy (6,8). Trống CC1 hoặc CC2 tự gộp 30% chuyên cần. Điểm <span style="color:var(--expected);font-weight:700;">xanh dương</span> là điểm dự kiến.
+      </div>
+    </div>
+
+    <!-- Danh sách các Năm học -->
+    <div id="gpa-years-container"></div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: TÙY CHỈNH TỶ TRỌNG ĐIỂM %                                    -->
+  <!-- ===================================================================== -->
+  <div id="modal-weights" class="modal-overlay" onclick="handleOverlayClick(event, 'modal-weights')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Chỉnh sửa tỷ trọng điểm (%)</h3>
+        <button type="button" class="btn-icon" onclick="closeModal('modal-weights')" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="hint-text" style="margin-bottom:14px;">
+          Mặc định: <strong>CC1 10% + CC2 20% + GK 20% + CK 50% = 100%</strong>. Nếu môn chỉ có 1 cột chuyên cần (CC1 hoặc CC2), hệ thống tự động gộp tỷ trọng CC1 + CC2 cho cột đó.
+        </p>
+        <div class="weights-grid">
+          <div class="form-group">
+            <label class="form-label" for="input-w-cc1">CC1 (%)</label>
+            <input type="number" id="input-w-cc1" class="form-control text-center" min="0" max="100" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="input-w-cc2">CC2 (%)</label>
+            <input type="number" id="input-w-cc2" class="form-control text-center" min="0" max="100" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="input-w-gk">GK (%)</label>
+            <input type="number" id="input-w-gk" class="form-control text-center" min="0" max="100" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="input-w-ck">CK (%)</label>
+            <input type="number" id="input-w-ck" class="form-control text-center" min="0" max="100" />
+          </div>
+        </div>
+        <div style="text-align:right; font-size:13px; font-weight:700;">
+          Tổng tỷ trọng: <span id="weight-sum-preview" style="color:var(--success-dark);">100%</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="resetDefaultWeights()">Mặc định</button>
+        <button type="button" class="btn" onclick="closeModal('modal-weights')">Hủy</button>
+        <button type="button" class="btn btn-primary" onclick="saveWeights()">Lưu thay đổi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: XÁC NHẬN KHÔI PHỤC DỮ LIỆU MẪU                               -->
+  <!-- ===================================================================== -->
+  <div id="modal-reset" class="modal-overlay" onclick="handleOverlayClick(event, 'modal-reset')">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-header">
+        <h3>Khôi phục dữ liệu mẫu?</h3>
+        <button type="button" class="btn-icon" onclick="closeModal('modal-reset')" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:14px; color:var(--text-muted);">
+          Toàn bộ dữ liệu điểm GPA hiện tại sẽ được đặt lại về dữ liệu mẫu ban đầu. Bạn có chắc chắn muốn tiếp tục?
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('modal-reset')">Hủy</button>
+        <button type="button" class="btn btn-danger-solid" onclick="confirmResetData()">Khôi phục mẫu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    const STORAGE_KEY = 'gpa_only_app_v1';
+
+    function uid(prefix) {
+      return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, type) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast ' + (type === 'error' ? 'error' : 'success');
+      el.textContent = msg;
+      container.appendChild(el);
+      requestAnimationFrame(function () {
+        el.classList.add('show');
+      });
+      setTimeout(function () {
+        el.classList.remove('show');
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 260);
+      }, 2500);
+    }
+
+    /* ---------------------------------------------------------------------
+       DỮ LIỆU MẪU
+       --------------------------------------------------------------------- */
+    function getDefaultState() {
+      return {
+        weights: { cc1: 10, cc2: 20, gk: 20, ck: 50 },
+        years: [
+          {
+            id: 'year-1',
+            name: 'Năm 1',
+            semesters: [
+              {
+                id: 'y1-k1',
+                name: 'Kỳ I',
+                subjects: [
+                  { id: 's1', name: 'Phương pháp lập trình', credits: '4', cc1: '6.8', cc2: '9', gk: '6.8', ck: '4.5', isExpected: false },
+                  { id: 's2', name: 'Tổ chức máy tính', credits: '4', cc1: '6', cc2: '8.5', gk: '7.4', ck: '7.3', isExpected: false },
+                  { id: 's3', name: 'Pháp luật đại cương', credits: '2', cc1: '9.3', cc2: '', gk: '8.8', ck: '6.8', isExpected: false },
+                  { id: 's4', name: 'ĐSTT', credits: '4', cc1: '6', cc2: '8', gk: '8', ck: '9', isExpected: true },
+                  { id: 's5', name: 'LTHĐT', credits: '4', cc1: '6', cc2: '8', gk: '0', ck: '6', isExpected: true },
+                  { id: 's6', name: 'HĐH', credits: '4', cc1: '6', cc2: '9', gk: '9', ck: '8.5', isExpected: true },
+                  { id: 's7', name: 'Triết học Mác Lênin', credits: '3', cc1: '8', cc2: '', gk: '8', ck: '10', isExpected: true },
+                  { id: 's8', name: 'Kinh tế chính trị', credits: '', cc1: '', cc2: '', gk: '', ck: '', isExpected: false }
+                ]
+              },
+              { id: 'y1-k2', name: 'Kỳ II', subjects: [] },
+              { id: 'y1-he', name: 'Kỳ hè', subjects: [] }
+            ]
+          },
+          {
+            id: 'year-2',
+            name: 'Năm 2',
+            semesters: [
+              { id: 'y2-k1', name: 'Kỳ I', subjects: [] },
+              { id: 'y2-k2', name: 'Kỳ II', subjects: [] },
+              { id: 'y2-he', name: 'Kỳ hè', subjects: [] }
+            ]
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.years) && parsed.weights) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error('Không đọc được localStorage:', e);
+      }
+      return getDefaultState();
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Không lưu được localStorage:', e);
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       MODAL
+       --------------------------------------------------------------------- */
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+
+    function handleOverlayClick(event, id) {
+      if (event.target && event.target.id === id) {
+        closeModal(id);
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       TÍNH TOÁN GPA
+       --------------------------------------------------------------------- */
+    function parseNum(val) {
+      if (val === null || val === undefined) return null;
+      const s = String(val).trim().replace(',', '.');
+      if (s === '') return null;
+      const n = parseFloat(s);
+      return isNaN(n) ? null : n;
+    }
+
+    function round1(num) {
+      return Math.round((num + Number.EPSILON) * 10) / 10;
+    }
+
+    function fmt1(num) {
+      if (num === null || num === undefined || isNaN(num)) return '';
+      return round1(num).toFixed(1);
+    }
+
+    function toGpa4(gpa10) {
+      if (gpa10 === null || gpa10 === undefined || isNaN(gpa10)) return null;
+      return (gpa10 / 10) * 4;
+    }
+
+    function calcSubjectTotal(sub) {
+      const cc1 = parseNum(sub.cc1);
+      const cc2 = parseNum(sub.cc2);
+      const gk = parseNum(sub.gk);
+      const ck = parseNum(sub.ck);
+
+      if (cc1 === null && cc2 === null && gk === null && ck === null) {
+        return null;
+      }
+
+      const w = state.weights;
+      const totalW = (w.cc1 + w.cc2 + w.gk + w.ck) || 100;
+      const wCC1 = w.cc1 / totalW;
+      const wCC2 = w.cc2 / totalW;
+      const wGK = w.gk / totalW;
+      const wCK = w.ck / totalW;
+
+      let raw = 0;
+      if (cc1 !== null && cc2 === null) {
+        raw = (wCC1 + wCC2) * cc1 + wGK * (gk !== null ? gk : 0) + wCK * (ck !== null ? ck : 0);
+      } else if (cc1 === null && cc2 !== null) {
+        raw = (wCC1 + wCC2) * cc2 + wGK * (gk !== null ? gk : 0) + wCK * (ck !== null ? ck : 0);
+      } else {
+        raw = wCC1 * (cc1 !== null ? cc1 : 0) +
+              wCC2 * (cc2 !== null ? cc2 : 0) +
+              wGK * (gk !== null ? gk : 0) +
+              wCK * (ck !== null ? ck : 0);
+      }
+
+      return round1(raw);
+    }
+
+    function calcSemesterStats(sem) {
+      let weightedSum = 0;
+      let credits = 0;
+      let count = 0;
+
+      sem.subjects.forEach(function (sub) {
+        const cr = parseNum(sub.credits);
+        const tot = calcSubjectTotal(sub);
+        if (cr !== null && cr > 0 && tot !== null) {
+          weightedSum += tot * cr;
+          credits += cr;
+          count++;
+        }
+      });
+
+      return {
+        gpa: credits > 0 ? round1(weightedSum / credits) : null,
+        credits: credits,
+        count: count,
+        weightedSum: weightedSum
+      };
+    }
+
+    function updateGPAStatsOnly() {
+      let allWeighted = 0;
+      let allCredits = 0;
+      let allSubjects = 0;
+
+      state.years.forEach(function (yr) {
+        let yrWeighted = 0;
+        let yrCredits = 0;
+
+        yr.semesters.forEach(function (sem) {
+          sem.subjects.forEach(function (sub) {
+            const tot = calcSubjectTotal(sub);
+            const cell = document.getElementById('sub-total-' + sub.id);
+            if (cell) {
+              cell.textContent = tot !== null ? fmt1(tot) : '';
+            }
+          });
+
+          const st = calcSemesterStats(sem);
+          const semGpa10El = document.getElementById('sem-gpa10-' + sem.id);
+          const semGpa4El = document.getElementById('sem-gpa4-' + sem.id);
+          const semCrEl = document.getElementById('sem-cr-' + sem.id);
+
+          if (semGpa10El) semGpa10El.textContent = st.gpa !== null ? ('Hệ 10: ' + fmt1(st.gpa)) : 'Hệ 10: —';
+          if (semGpa4El) semGpa4El.textContent = st.gpa !== null ? ('Hệ 4: ' + toGpa4(st.gpa).toFixed(2)) : 'Hệ 4: —';
+          if (semCrEl) semCrEl.textContent = st.credits + ' TC';
+
+          yrWeighted += st.weightedSum;
+          yrCredits += st.credits;
+          allWeighted += st.weightedSum;
+          allCredits += st.credits;
+          allSubjects += st.count;
+        });
+
+        const yrGpa = yrCredits > 0 ? round1(yrWeighted / yrCredits) : null;
+        const yrGpaEl = document.getElementById('year-gpa-' + yr.id);
+        const yrGpa4El = document.getElementById('year-gpa4-' + yr.id);
+        const yrCrEl = document.getElementById('year-cr-' + yr.id);
+
+        if (yrGpaEl) yrGpaEl.textContent = yrGpa !== null ? fmt1(yrGpa) : '—';
+        if (yrGpa4El) yrGpa4El.textContent = yrGpa !== null ? toGpa4(yrGpa).toFixed(2) : '—';
+        if (yrCrEl) yrCrEl.textContent = yrCredits + ' tín chỉ đã tính';
+      });
+
+      const cumGpa = allCredits > 0 ? round1(allWeighted / allCredits) : null;
+      document.getElementById('stat-gpa-10').textContent = cumGpa !== null ? fmt1(cumGpa) : '0.0';
+      document.getElementById('stat-gpa-4').textContent = cumGpa !== null ? toGpa4(cumGpa).toFixed(2) : '0.00';
+      document.getElementById('stat-total-credits').textContent = allCredits;
+      document.getElementById('stat-total-subjects').textContent = allSubjects;
+
+      const w = state.weights;
+      document.getElementById('toolbar-weights-label').textContent = w.cc1 + '-' + w.cc2 + '-' + w.gk + '-' + w.ck;
+    }
+
+    function renderGPA() {
+      const container = document.getElementById('gpa-years-container');
+      container.innerHTML = '';
+
+      state.years.forEach(function (yr) {
+        const yrDiv = document.createElement('div');
+        yrDiv.className = 'year-block';
+
+        let semHtml = '';
+        yr.semesters.forEach(function (sem) {
+          let rowsHtml = '';
+          if (sem.subjects.length === 0) {
+            rowsHtml = '<tr><td colspan="10" class="text-center text-muted" style="padding:14px;">Chưa có môn học nào. Nhấn <strong>+ Thêm môn học</strong> để bắt đầu nhập điểm.</td></tr>';
+          } else {
+            sem.subjects.forEach(function (sub, idx) {
+              const tot = calcSubjectTotal(sub);
+              const exp = Boolean(sub.isExpected);
+              rowsHtml +=
+                '<tr class="' + (exp ? 'row-expected' : '') + '">' +
+                  '<td class="text-center text-muted font-bold" style="width:46px;">' + (idx + 1) + '</td>' +
+                  '<td style="min-width:210px;"><input type="text" class="cell-input font-bold" value="' + escapeHtml(sub.name) + '" placeholder="Nhập tên môn học..." oninput="updateSub(\'' + yr.id + '\',\'' + sem.id + '\',\'' + sub.id + '\',\'name\',this.value)" /></td>' +
+                  '<td style="width:74px;"><input type="text" inputmode="decimal" class="cell-input text-center" value="' + escapeHtml(sub.credits) + '" oninput="updateSub(\'' + yr.id + '\',\'' + sem.id + '\',\'' + sub.id + '\',\'credits\',this.value)" /></td>' +
+                  '<td style="width:76px;"><input type="text" inputmode="decimal" class="cell-input score-input text-center" value="' + escapeHtml(sub.cc1) + '" oninput="updateSub(\'' + yr.id + '\',\'' + sem.id + '\',\'' + sub.id + '\',\'cc1\',this.value)" /></td>' +
+                  '<td style="width:76px;"><input type="text" inputmode="decimal" class="cell-input score-input text-center" value="' + escapeHtml(sub.cc2) + '" oninput="updateSub(\'' + yr.id + '\',\'' + sem.id + '\',\'' + sub.id + '\',\'cc2\',this.value)" /></td>' +
+                  '<td style="width:76px;"><input type="text" inputmode="decimal" class="cell-input score-input text-center" value="' + escapeHtml(sub.gk) + '" oninput="updateSub(\'' + yr.id + '\',\'' + sem.id + '\',\'' + sub.id + '\',\'gk\',this.value)" /></td>' +
+                  '<td style="width:76px;"><input type="text" inputmode="decimal" class="cell-input score-input text-center" value="' + escapeHtml(sub.ck) + '" oninput="updateSub(\'' + yr.id + '\',\'' + sem.id + '\',\'' + sub.id + '\',\'ck\',this.value)" /></td>' +
+                  '<td id="sub-total-' + sub.id + '" class="col-total-gpa ' + (exp ? 'expected' : '') + '" style="width:94px;">' + (tot !== null ? fmt1(tot) : '') + '</td>' +
+                  '<td class="text-center" style="width:90px;"><button type="button" class="btn-expected-toggle ' + (exp ? 'active' : '') + '" onclick="toggleExpected(\'' + yr.id + '\',\'' + sem.id + '\',\'' + sub.id + '\')">' + (exp ? 'Dự kiến' : 'Điểm thật') + '</button></td>' +
+                  '<td class="text-center" style="width:48px;"><button type="button" class="btn-icon" title="Xóa dòng" onclick="deleteSub(\'' + yr.id + '\',\'' + sem.id + '\',\'' + sub.id + '\')">&times;</button></td>' +
+                '</tr>';
+            });
+          }
+
+          semHtml +=
+            '<div class="semester-card">' +
+              '<div class="semester-header">' +
+                '<div class="semester-title-wrap">' +
+                  '<span class="semester-name">' + escapeHtml(sem.name) + '</span>' +
+                  '<span id="sem-gpa10-' + sem.id + '" class="badge badge-blue">Hệ 10: —</span>' +
+                  '<span id="sem-gpa4-' + sem.id + '" class="badge badge-indigo">Hệ 4: —</span>' +
+                  '<span id="sem-cr-' + sem.id + '" class="badge badge-gray">0 TC</span>' +
+                '</div>' +
+                '<button type="button" class="btn btn-sm btn-primary" onclick="addSub(\'' + yr.id + '\',\'' + sem.id + '\')">+ Thêm môn học</button>' +
+              '</div>' +
+              '<div class="table-wrap">' +
+                '<table class="data-table">' +
+                  '<thead>' +
+                    '<tr>' +
+                      '<th>STT</th>' +
+                      '<th class="text-left">Môn học</th>' +
+                      '<th>Số TC</th>' +
+                      '<th>Điểm CC1</th>' +
+                      '<th>Điểm CC2</th>' +
+                      '<th>Điểm GK</th>' +
+                      '<th>Điểm CK</th>' +
+                      '<th>Tổng kết</th>' +
+                      '<th>Loại điểm</th>' +
+                      '<th>Xóa</th>' +
+                    '</tr>' +
+                  '</thead>' +
+                  '<tbody>' + rowsHtml + '</tbody>' +
+                '</table>' +
+              '</div>' +
+            '</div>';
+        });
+
+        yrDiv.innerHTML =
+          '<div class="year-header">' +
+            '<input type="text" class="year-title-input" value="' + escapeHtml(yr.name) + '" onchange="renameYear(\'' + yr.id + '\', this.value)" aria-label="Tên năm học" />' +
+            (state.years.length > 1
+              ? '<button type="button" class="btn btn-sm btn-danger" onclick="deleteYear(\'' + yr.id + '\')">Xóa năm học</button>'
+              : '') +
+          '</div>' +
+          semHtml +
+          '<div class="year-footer">' +
+            '<span class="font-bold" style="color:#1e3a8a;">Tổng kết ' + escapeHtml(yr.name) + ' (<span id="year-cr-' + yr.id + '">0 tín chỉ</span>)</span>' +
+            '<span class="year-gpa-badge">GPA Cả Năm: <span id="year-gpa-' + yr.id + '">—</span> (Hệ 4: <span id="year-gpa4-' + yr.id + '">—</span>)</span>' +
+          '</div>';
+
+        container.appendChild(yrDiv);
+      });
+
+      updateGPAStatsOnly();
+    }
+
+    function addYear() {
+      const nextNum = state.years.length + 1;
+      state.years.push({
+        id: uid('yr'),
+        name: 'Năm ' + nextNum,
+        semesters: [
+          { id: uid('sem'), name: 'Kỳ I', subjects: [] },
+          { id: uid('sem'), name: 'Kỳ II', subjects: [] },
+          { id: uid('sem'), name: 'Kỳ hè', subjects: [] }
+        ]
+      });
+      saveState();
+      renderGPA();
+      showToast('Đã thêm Năm ' + nextNum + ' (Kỳ I, Kỳ II, Kỳ hè)');
+    }
+
+    function renameYear(yrId, name) {
+      const yr = state.years.find(function (y) { return y.id === yrId; });
+      if (!yr) return;
+      yr.name = name.trim() || 'Năm học';
+      saveState();
+      renderGPA();
+    }
+
+    function deleteYear(yrId) {
+      if (state.years.length <= 1) {
+        showToast('Cần giữ lại ít nhất 1 năm học', 'error');
+        return;
+      }
+      state.years = state.years.filter(function (y) { return y.id !== yrId; });
+      saveState();
+      renderGPA();
+      showToast('Đã xóa năm học');
+    }
+
+    function addSub(yrId, semId) {
+      const yr = state.years.find(function (y) { return y.id === yrId; });
+      if (!yr) return;
+      const sem = yr.semesters.find(function (s) { return s.id === semId; });
+      if (!sem) return;
+      sem.subjects.push({ id: uid('sub'), name: '', credits: '', cc1: '', cc2: '', gk: '', ck: '', isExpected: false });
+      saveState();
+      renderGPA();
+    }
+
+    function updateSub(yrId, semId, subId, field, value) {
+      const yr = state.years.find(function (y) { return y.id === yrId; });
+      if (!yr) return;
+      const sem = yr.semesters.find(function (s) { return s.id === semId; });
+      if (!sem) return;
+      const sub = sem.subjects.find(function (x) { return x.id === subId; });
+      if (!sub) return;
+      sub[field] = value;
+      saveState();
+      updateGPAStatsOnly();
+    }
+
+    function toggleExpected(yrId, semId, subId) {
+      const yr = state.years.find(function (y) { return y.id === yrId; });
+      if (!yr) return;
+      const sem = yr.semesters.find(function (s) { return s.id === semId; });
+      if (!sem) return;
+      const sub = sem.subjects.find(function (x) { return x.id === subId; });
+      if (!sub) return;
+      sub.isExpected = !sub.isExpected;
+      saveState();
+      renderGPA();
+    }
+
+    function deleteSub(yrId, semId, subId) {
+      const yr = state.years.find(function (y) { return y.id === yrId; });
+      if (!yr) return;
+      const sem = yr.semesters.find(function (s) { return s.id === semId; });
+      if (!sem) return;
+      sem.subjects = sem.subjects.filter(function (x) { return x.id !== subId; });
+      saveState();
+      renderGPA();
+    }
+
+    /* ---------------------------------------------------------------------
+       MODAL TỶ TRỌNG %
+       --------------------------------------------------------------------- */
+    function openWeightModal() {
+      document.getElementById('input-w-cc1').value = state.weights.cc1;
+      document.getElementById('input-w-cc2').value = state.weights.cc2;
+      document.getElementById('input-w-gk').value = state.weights.gk;
+      document.getElementById('input-w-ck').value = state.weights.ck;
+      updateWeightPreview();
+      openModal('modal-weights');
+    }
+
+    function updateWeightPreview() {
+      const sum = (parseFloat(document.getElementById('input-w-cc1').value) || 0) +
+                  (parseFloat(document.getElementById('input-w-cc2').value) || 0) +
+                  (parseFloat(document.getElementById('input-w-gk').value) || 0) +
+                  (parseFloat(document.getElementById('input-w-ck').value) || 0);
+      const el = document.getElementById('weight-sum-preview');
+      el.textContent = sum + '%';
+      el.style.color = sum === 100 ? 'var(--success-dark)' : 'var(--danger)';
+    }
+
+    ['input-w-cc1', 'input-w-cc2', 'input-w-gk', 'input-w-ck'].forEach(function (id) {
+      document.getElementById(id).addEventListener('input', updateWeightPreview);
+    });
+
+    function resetDefaultWeights() {
+      document.getElementById('input-w-cc1').value = 10;
+      document.getElementById('input-w-cc2').value = 20;
+      document.getElementById('input-w-gk').value = 20;
+      document.getElementById('input-w-ck').value = 50;
+      updateWeightPreview();
+    }
+
+    function saveWeights() {
+      const cc1 = parseFloat(document.getElementById('input-w-cc1').value) || 0;
+      const cc2 = parseFloat(document.getElementById('input-w-cc2').value) || 0;
+      const gk = parseFloat(document.getElementById('input-w-gk').value) || 0;
+      const ck = parseFloat(document.getElementById('input-w-ck').value) || 0;
+      if (cc1 + cc2 + gk + ck <= 0) {
+        showToast('Tổng tỷ trọng phải lớn hơn 0%', 'error');
+        return;
+      }
+      state.weights = { cc1: cc1, cc2: cc2, gk: gk, ck: ck };
+      saveState();
+      closeModal('modal-weights');
+      renderGPA();
+      showToast('Đã cập nhật tỷ trọng điểm');
+    }
+
+    /* ---------------------------------------------------------------------
+       XUẤT / NHẬP JSON, XUẤT CSV, KHÔI PHỤC MẪU
+       --------------------------------------------------------------------- */
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'DiemGPA_' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất tệp JSON');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.years) || !parsed.weights) {
+            throw new Error('Sai định dạng');
+          }
+          state = parsed;
+          saveState();
+          renderGPA();
+          showToast('Đã nhập dữ liệu JSON thành công');
+        } catch (err) {
+          showToast('Tệp JSON không hợp lệ!', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCSV() {
+      const lines = [];
+      lines.push('Năm học,Học kỳ,STT,Môn học,Số TC,Điểm CC1,Điểm CC2,Điểm GK,Điểm CK,Điểm tổng,Loại điểm');
+
+      state.years.forEach(function (yr) {
+        yr.semesters.forEach(function (sem) {
+          sem.subjects.forEach(function (sub, idx) {
+            const tot = calcSubjectTotal(sub);
+            lines.push([
+              '"' + yr.name.replace(/"/g, '""') + '"',
+              '"' + sem.name.replace(/"/g, '""') + '"',
+              idx + 1,
+              '"' + (sub.name || '').replace(/"/g, '""') + '"',
+              sub.credits || '',
+              sub.cc1 || '',
+              sub.cc2 || '',
+              sub.gk || '',
+              sub.ck || '',
+              tot !== null ? fmt1(tot) : '',
+              sub.isExpected ? 'Dự kiến' : 'Điểm thật'
+            ].join(','));
+          });
+        });
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'BangDiem_GPA_' + new Date().toISOString().slice(0, 10) + '.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất tệp CSV');
+    }
+
+    function confirmResetData() {
+      state = getDefaultState();
+      saveState();
+      closeModal('modal-reset');
+      renderGPA();
+      showToast('Đã khôi phục dữ liệu mẫu');
+    }
+
+    document.addEventListener('DOMContentLoaded', renderGPA);
+  </script>
+</body>
+</html>
